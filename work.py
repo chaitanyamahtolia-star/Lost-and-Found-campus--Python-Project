@@ -1,9 +1,14 @@
+import csv
+
 items = []
+
+
+# Add a lost or found item
 def add_item(item_type):
     name = input("Enter item name: ")
     category = input("Enter item category: ")
     location = input("Enter item location: ")
-    contact = input("Enter your contact information: ")
+    contact = input("Enter your contact: ")
 
     item = {
         "id": len(items) + 1,
@@ -16,45 +21,73 @@ def add_item(item_type):
     }
 
     items.append(item)
+
+    print("Item added successfully.")
+
+
+# View all items
+def view_items():
+    if len(items) == 0:
+        print("No items available.")
+        return
+
+    print("\n----- ALL ITEMS -----")
+
+    for item in items:
+        print(
+            "ID:", item["id"],
+            "| Type:", item["type"],
+            "| Name:", item["name"],
+            "| Category:", item["category"],
+            "| Location:", item["location"],
+            "| Contact:", item["contact"],
+            "| Status:", item["status"]
+        )
+
+
+# Search items by category
 def search_items():
-    category = input("Enter category to search: ")
+    category = input("Enter category: ")
 
     found = False
 
     for item in items:
         if item["category"].lower() == category.lower() and item["status"] == "Open":
-            print(f"ID: {item['id']} | {item['type']} | {item['name']} | Location: {item['location']}")
+            print(
+                "ID:", item["id"],
+                "| Type:", item["type"],
+                "| Name:", item["name"],
+                "| Location:", item["location"]
+            )
             found = True
 
     if found == False:
         print("No items found in this category.")
 
-def claim_item():
-    item_id = int(input("Enter item ID to claim: "))
 
-    for item in items:
-        if item["id"] == item_id:
-            item["status"] = "Claimed"
-            print("Item claimed successfully.")
-            return
-
-    print("Item ID not found.")
-
+# Match lost and found items
 def match_items():
+    found_match = False
+
     for lost in items:
+
         if lost["type"] == "Lost" and lost["status"] == "Open":
 
             for found in items:
+
                 if found["type"] == "Found" and found["status"] == "Open":
 
                     score = 0
 
+                    # Category = 50 points
                     if lost["category"].lower() == found["category"].lower():
                         score += 50
 
+                    # Location = 30 points
                     if lost["location"].lower() == found["location"].lower():
                         score += 30
 
+                    # Keyword = 20 points
                     lost_words = lost["name"].lower().split()
                     found_name = found["name"].lower()
 
@@ -64,17 +97,91 @@ def match_items():
                             break
 
                     if score >= 50:
-                        print("\n----- MATCH FOUND -----")
-                        print(f"Match Score: {score}/100")
-                        print(f"Lost Item: {lost['name']}")
-                        print(f"Lost ID: {lost['id']}")
-                        print(f"Found Item: {found['name']}")
-                        print(f"Found ID: {found['id']}")
-                        print(f"Finder Contact: {found['contact']}")
-                        print("-----------------------")
+                        found_match = True
 
+                        print("\n----- MATCH FOUND -----")
+                        print("Match Score:", score, "/100")
+                        print("Lost Item:", lost["name"])
+                        print("Lost ID:", lost["id"])
+                        print("Found Item:", found["name"])
+                        print("Found ID:", found["id"])
+                        print("Finder Contact:", found["contact"])
+                        print("----------------------")
+
+    if found_match == False:
+        print("No matches found.")
+
+
+# Claim an item
+def claim_item():
+    try:
+        item_id = int(input("Enter item ID to claim: "))
+
+        for item in items:
+
+            if item["id"] == item_id:
+
+                if item["status"] == "Claimed":
+                    print("Item is already claimed.")
+                else:
+                    item["status"] = "Claimed"
+                    print("Item claimed successfully.")
+
+                return
+
+        print("Item ID not found.")
+
+    except ValueError:
+        print("Please enter a valid number.")
+
+
+# Save items to CSV
+def save_items():
+    with open("items_db.csv", "w", newline="") as file:
+
+        fields = [
+            "id",
+            "name",
+            "category",
+            "location",
+            "contact",
+            "status",
+            "type"
+        ]
+
+        writer = csv.DictWriter(file, fieldnames=fields)
+
+        writer.writeheader()
+        writer.writerows(items)
+
+    print("Items saved successfully.")
+
+
+# Load items from CSV
+def load_items():
+    try:
+        with open("items_db.csv", "r", newline="") as file:
+
+            reader = csv.DictReader(file)
+
+            for row in reader:
+                row["id"] = int(row["id"])
+                items.append(row)
+
+        print("Previous items loaded.")
+
+    except FileNotFoundError:
+        print("No previous database found.")
+
+
+# Load old data when program starts
+load_items()
+
+
+# Main menu
 while True:
-    print("===== SMART CAMPUS LOST & FOUND =====")
+
+    print("\n===== SMART CAMPUS LOST & FOUND =====")
 
     print("1. Report a Lost Item")
     print("2. Report a Found Item")
@@ -85,37 +192,29 @@ while True:
     print("7. Save and Exit")
 
     choice = input("Enter your choice: ")
+
     if choice == "1":
-        print("You selected: Report a Lost Item")
         add_item("Lost")
 
     elif choice == "2":
-        print("You selected: Report a Found Item")
         add_item("Found")
 
     elif choice == "3":
-        print("----- All Items -----")
-        for item in items:
-            print(f"ID: {item['id']} | Name: {item['name']} | Category: {item['category']} | Location: {item['location']} | Contact: {item['contact']} | Status: {item['status']} | Type: {item['type']}")
+        view_items()
 
-    elif choice == "4":     
-        print("You selected: Search Items by Category")
+    elif choice == "4":
         search_items()
-    
+
     elif choice == "5":
-        print("You selected: Run Match Checker")
         match_items()
-    
+
     elif choice == "6":
-        print("You selected: Claim an Item")
         claim_item()
-    
+
     elif choice == "7":
-        print("You selected: Save and Exit")
+        save_items()
+        print("Program ended.")
         break
- 
+
     else:
         print("Invalid choice. Please try again.")
-    
-
-
