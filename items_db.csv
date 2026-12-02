@@ -1,1 +1,4 @@
 id,name,category,location,contact,status,type
+1,Blue Water Bottle,Accessories,Library 2nd Floor,student1@campus.edu,Open,Found
+2,Black Backpack,Bags,Student Center,student2@campus.edu,Claimed,Lost
+3,Calculus Textbook,Books,Lecture Hall B,student3@campus.edu,Open,Lost
