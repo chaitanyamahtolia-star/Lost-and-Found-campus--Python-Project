@@ -40,7 +40,7 @@ A score of **50 or more** is treated as a possible match.
 Make sure Python is installed, then run:
 
 ```bash
-python3 main.py
+python3 work.py
 ```
 
 The program will display a menu where you can add, search, match, view, and claim lost and found items.
